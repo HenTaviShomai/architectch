@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>图书管理系统（JPA+Thymeleaf）</title>
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            padding: 20px;
+        }
+        /* 标题样式 */
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        /* 新增按钮样式 */
+        .add-btn {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .add-btn a {
+            text-decoration: none;
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        .add-btn a:hover {
+            background-color: #45a049;
+        }
+        /* 表格样式 */
+        table {
+            border-collapse: collapse;
+            width: 90%;
+            margin: 0 auto;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background-color: #f8f9fa;
+            color: #333;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        tr:hover {
+            background-color: #e9ecef;
+        }
+        /* 操作按钮样式 */
+        .oper-btn a {
+            text-decoration: none;
+            margin: 0 6px;
+            padding: 6px 12px;
+            border-radius: 4px;
+            color: white;
+            transition: opacity 0.3s;
+        }
+        .oper-btn a:hover {
+            opacity: 0.9;
+        }
+        .edit-btn {
+            background-color: #2196F3;
+        }
+        .delete-btn {
+            background-color: #f44336;
+        }
+        /* 空数据提示 */
+        .empty-tip {
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <h1>图书管理系统</h1>
+
+    <!-- 新增图书按钮 -->
+    <div class="add-btn">
+        <a th:href="@{/book/toAdd}">新增图书</a>
+    </div>
+
+    <!-- 图书列表表格 -->
+    <table>
+        <thead>
+        <tr>
+            <th>图书ID</th>
+            <th>图书标题</th>
+            <th>作者</th>
+            <th>出版社</th>
+            <th>价格</th>
+            <th>图片地址</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- 遍历图书列表 -->
+        <tr th:each="book : ${bookList}">
+            <td th:text="${book.id}"></td>
+            <td th:text="${book.title}"></td>
+            <td th:text="${book.author}"></td>
+            <td th:text="${book.publisher}"></td>
+            <td th:text="${#numbers.formatDecimal(book.price, 1, 2)}"></td>
+            <td>
+                <span th:text="${book.imgUrl}"></span>
+                <!-- 可选：显示图片（地址无效时自动隐藏） -->
+                <img th:src="${book.imgUrl}" th:if="${book.imgUrl != null and book.imgUrl != ''}"
+                     style="width: 50px; height: 70px; margin-left: 10px;" alt="图书封面">
+            </td>
+            <td class="oper-btn">
+                <!-- 修改按钮 -->
+                <a th:href="@{/book/toUpdate/{id}(id=${book.id})}" class="edit-btn">修改</a>
+                <!-- 删除按钮（带确认提示） -->
+                <a th:href="@{/book/delete/{id}(id=${book.id})}" class="delete-btn"
+                   onclick="return confirm('确定要删除【' + [[${book.title}]] + '】这本图书吗？')">删除</a>
+            </td>
+        </tr>
+        <!-- 空列表提示 -->
+        <tr th:if="${bookList == null or bookList.isEmpty()}">
+            <td colspan="7" class="empty-tip">暂无图书数据，点击上方「新增图书」添加数据</td>
+        </tr>
+        </tbody>
+    </table>
+    <script th:inline="javascript">
+        // 1. 触发打印：页面加载时立即打印（标识请求完成、页面开始渲染）
+        console.log("【前端】index.html开始加载，准备渲染bookList");
+
+        // 2. 将后端传递的bookList转为前端JSON对象并打印
+        const bookList = /*[[${bookList}]]*/ []; // Thymeleaf内联语法，获取后端的bookList
+        console.log("【前端】从后端拿到的bookList：", bookList);
+        console.log("【前端】bookList数据条数：", bookList.length);
+
+        // 3. 可选：遍历打印每条数据（和页面渲染同步）
+        bookList.forEach((book, index) => {
+            console.log(`【前端】第${index+1}条图书：`, book);
+        });
+    </script>
+</body>
+</html>

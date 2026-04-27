@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: architect
+  datasource:
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://localhost:3306/book_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
+      username: root # 你的MySQL用户名（默认root）
+      password: 12345678 # 你的MySQL密码（自己设置的密码）
+      jpa:
+        hibernate:
+          ddl-auto: update # 自动生成/更新数据库表（第一次运行可设为create，后续改为update，避免表数据丢失）
+        show-sql: true # 控制台打印JPA生成的SQL语句，便于调试
+        properties:
+          hibernate:
+            format_sql: true # 格式化SQL语句，控制台打印更清晰
+            dialect: org.hibernate.dialect.MySQL8Dialect
+        database-platform: org.hibernate.dialect.MySQL8Dialect # 适配MySQL8.0方言
+      thymeleaf:
+        cache: false # 关闭Thymeleaf缓存，修改页面后无需重启项目即可生效
+        prefix: classpath:/templates/ # Thymeleaf页面存放路径（默认即可）
+        suffix: .html # 页面后缀名（默认即可）
+        encoding: UTF-8 # 编码格式，避免中文乱码
+server:
+  port: 8080
+logging:
+  level:
+    org.springframework.web: DEBUG # 打印 SpringMVC 核心日志
+    com.example.jpabookcrud.controller: DEBUG # 打印 Controller 日志
